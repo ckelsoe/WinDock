@@ -845,6 +845,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         addRow(checkbox("debugLog", tag: 4, on: debugLog, tooltip: AppDelegate.logURL.path))
         let showLogBtn = NSButton(title: L10n.t("showLog"), target: self, action: #selector(showLogInFinder))
         showLogBtn.bezelStyle = .rounded
+        showLogBtn.isEnabled = debugLog   // part of the setting above: usable only while it is on
         showLogBtn.frame = NSRect(x: pad + 20, y: y - 2, width: 200, height: rowH + 4)
         content.addSubview(showLogBtn)
         y -= rowH + gap
@@ -903,6 +904,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         case 4:
             debugLog = on
             if on { log("debug log on") }
+            rebuildPrefsContent()   // enable or disable Show Log in Finder
         case 5:
             setLaunchAtLogin(on)
             sender.state = launchAtLoginOn ? .on : .off   // show the real result
