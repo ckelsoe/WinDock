@@ -10,6 +10,7 @@
 import Cocoa
 import ApplicationServices
 import Sparkle
+import ServiceManagement
 
 // UI 문자열을 언어별로 고른다. 기본은 시스템 언어(영·한·일·중)를 따르되,
 // 설정 창에서 명시적으로 고른 언어가 있으면 그걸 우선한다(UserDefaults "language").
@@ -56,22 +57,26 @@ enum L10n {
             "ko": "켜면 가리기(⌘H) 대신 창을 Dock으로 최소화합니다 (Windows 작업표시줄 방식)",
             "ja": "オンにすると、隠す（⌘H）代わりにウインドウをDockに最小化します（Windowsのタスクバー方式）",
             "zh": "开启后，将窗口最小化到 Dock，而不是隐藏（⌘H）——Windows 任务栏方式"],
-        "launchAtLoginMenu": [
-            "en": "How to launch at login",
-            "ko": "로그인 시 자동 실행 설정 안내",
-            "ja": "ログイン時に自動起動する方法",
-            "zh": "如何在登录时自动启动"],
-        "quit": ["en": "Quit", "ko": "종료", "ja": "終了", "zh": "退出"],
-        "launchInfoTitle": [
-            "en": "Launch at login",
-            "ko": "로그인 시 자동 실행",
-            "ja": "ログイン時に自動起動",
-            "zh": "登录时自动启动"],
-        "launchInfoBody": [
-            "en": "Add WinDock.app in System Settings → General → Login Items to launch it automatically when your Mac starts.",
-            "ko": "시스템 설정 → 일반 → 로그인 항목에서\nWinDock.app을 추가하시면\nMac 시작 시 자동으로 실행됩니다.",
-            "ja": "システム設定 → 一般 → ログイン項目で\nWinDock.app を追加すると\nMac起動時に自動的に実行されます。",
-            "zh": "在系统设置 → 通用 → 登录项中\n添加 WinDock.app，\nMac 启动时将自动运行。"],
+        "loginItem": [
+            "en": "Start WinDock at login", "ko": "로그인 시 WinDock 자동 실행",
+            "ja": "ログイン時にWinDockを起動", "zh": "登录时启动 WinDock"],
+        "loginAskTitle": [
+            "en": "Start WinDock when you log in?",
+            "ko": "로그인할 때 WinDock을 자동으로 실행할까요?",
+            "ja": "ログイン時にWinDockを自動で起動しますか？",
+            "zh": "登录时自动启动 WinDock 吗？"],
+        "loginAskBody": [
+            "en": "WinDock runs in the menu bar. You can change this later in WinDock Settings.",
+            "ko": "WinDock은 메뉴 막대에서 실행됩니다. 나중에 WinDock 설정에서 바꿀 수 있습니다.",
+            "ja": "WinDockはメニューバーで動作します。あとでWinDockの設定で変更できます。",
+            "zh": "WinDock 在菜单栏中运行。您之后可以在 WinDock 设置中更改。"],
+        "loginAskYes": [
+            "en": "Start at Login", "ko": "자동 실행", "ja": "ログイン時に起動", "zh": "登录时启动"],
+        "loginError": [
+            "en": "WinDock could not change its login item.",
+            "ko": "로그인 항목을 변경할 수 없습니다.",
+            "ja": "ログイン項目を変更できませんでした。",
+            "zh": "无法更改登录项。"],
         "ok": ["en": "OK", "ko": "확인", "ja": "OK", "zh": "确定"],
         "dockSettingTitle": [
             "en": "Dock setting change needed",
@@ -155,6 +160,46 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         loadPreferences()
         checkAccessibilityPermission()
         startObserving()
+        askLaunchAtLoginOnce()
+    }
+
+    // MARK: - Launch at login (SMAppService, macOS 13+)
+
+    private var launchAtLoginOn: Bool {
+        // .requiresApproval: registered, waiting for the user in Login Items.
+        [.enabled, .requiresApproval].contains(SMAppService.mainApp.status)
+    }
+
+    private func setLaunchAtLogin(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            log("launch at login -> \(on), status=\(SMAppService.mainApp.status.rawValue)")
+            if on && SMAppService.mainApp.status == .requiresApproval {
+                SMAppService.openSystemSettingsLoginItems()
+            }
+        } catch {
+            log("launch at login error: \(error)")
+            let alert = NSAlert()
+            alert.messageText = L10n.t("loginError")
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
+    }
+
+    // Ask once, on the first launch that has Accessibility permission (so it never
+    // stacks on top of the permission prompt). After that it is a normal setting.
+    private func askLaunchAtLoginOnce() {
+        let key = "askedLaunchAtLogin"
+        guard !UserDefaults.standard.bool(forKey: key), AXIsProcessTrusted() else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        guard !launchAtLoginOn else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = L10n.t("loginAskTitle")
+        alert.informativeText = L10n.t("loginAskBody")
+        alert.addButton(withTitle: L10n.t("loginAskYes"))
+        alert.addButton(withTitle: L10n.t("later"))
+        if alert.runModal() == .alertFirstButtonReturn { setLaunchAtLogin(true) }
     }
 
     private func checkAccessibilityPermission() {
@@ -616,12 +661,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         content.addSubview(popup)
         y -= rowH + gap
 
-        // 로그인 시 자동 실행 안내 버튼
-        let loginBtn = NSButton(title: L10n.t("launchAtLoginMenu"), target: self,
-                                action: #selector(showLaunchAtLoginInfo))
-        loginBtn.bezelStyle = .rounded
-        loginBtn.frame = NSRect(x: pad, y: y - 2, width: width - pad * 2, height: rowH + 4)
-        content.addSubview(loginBtn)
+        // Launch at login: reads the live SMAppService status, so a change made in
+        // System Settings > Login Items shows here too.
+        addRow(checkbox("loginItem", tag: 4, on: launchAtLoginOn))
 
         window.title = L10n.t("settingsTitle")
         window.contentView = content
@@ -639,6 +681,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             if useMinimize && !isMinimizeToAppEnabled() {
                 promptEnableMinimizeToApp()
             }
+        case 4:
+            setLaunchAtLogin(on)
+            sender.state = launchAtLoginOn ? .on : .off   // show the real result
         default: break
         }
         savePreferences()
@@ -684,14 +729,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         restart.arguments = ["Dock"]
         try? restart.run()
         log("enabled minimize-to-application, restarted Dock")
-    }
-
-    @objc private func showLaunchAtLoginInfo() {
-        let alert = NSAlert()
-        alert.messageText = L10n.t("launchInfoTitle")
-        alert.informativeText = L10n.t("launchInfoBody")
-        alert.addButton(withTitle: L10n.t("ok"))
-        alert.runModal()
     }
 
     @objc private func checkForUpdates() {
