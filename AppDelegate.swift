@@ -262,22 +262,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return anySuccess
     }
 
-    // 앱의 보이는 창이 하나도 없는지(전부 최소화됐는지) 판정.
-    // 창 정보를 못 구하면 보수적으로 false(=숨김 진행)를 반환한다.
-    private func allWindowsMinimized(_ app: NSRunningApplication) -> Bool {
-        let appElement = AXUIElementCreateApplication(app.processIdentifier)
-        var windowsRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windowsRef) == .success,
-              let windows = windowsRef as? [AXUIElement], !windows.isEmpty else {
-            return false
+    // Does the app have at least one normal window on screen right now?
+    // Uses the window server, not the AX window list: some apps report hidden
+    // helper windows (never minimized) or an empty list, which made a
+    // "restore" click look like a "minimize" click (issue #1).
+    // Window bounds and owner PID need no Screen Recording permission.
+    private func hasOnScreenWindow(_ app: NSRunningApplication) -> Bool {
+        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                    kCGNullWindowID) as? [[String: Any]] else {
+            return true   // unknown: keep the old behavior (hide)
         }
-        for window in windows {
-            var minRef: CFTypeRef?
-            AXUIElementCopyAttributeValue(window, kAXMinimizedAttribute as CFString, &minRef)
-            let isMin = (minRef as? Bool) ?? false
-            if !isMin { return false }   // 하나라도 안 내려간 창이 있으면 false
+        let pid = app.processIdentifier
+        return info.contains { w in
+            (w[kCGWindowOwnerPID as String] as? pid_t) == pid
+                && (w[kCGWindowLayer as String] as? Int) == 0
+                && ((w[kCGWindowAlpha as String] as? Double) ?? 1) > 0
         }
-        return true
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -417,11 +417,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let titleMatch = clickedTitle != nil && clickedTitle == front.localizedName
         guard urlMatch || titleMatch else { return }
 
-        // minimize 방식: 이미 모든 창이 최소화된 앱을 다시 클릭한 건 "복원" 의도다.
-        // (minimize는 앱을 비활성화하지 않아 frontmost로 남으므로, 가드 없이 두면
-        // 복원되자마자 다시 최소화돼 창을 영영 못 연다.) 복원되도록 그냥 둔다.
-        if useMinimize, allWindowsMinimized(front) {
-            log("dock click on already-minimized app — let it restore")
+        // A click on the front app's icon while it shows no window means
+        // "restore a minimized window" or "open a window", never "hide".
+        // (Minimize leaves the app frontmost, so without this check a restore
+        // click was minimized again 0.15 s later: issue #1.)
+        if !hasOnScreenWindow(front) {
+            log("dock click on front app with no window on screen — let macOS restore/open it")
             return
         }
 
