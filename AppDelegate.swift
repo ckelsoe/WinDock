@@ -411,7 +411,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         AXUIElementCopyAttributeValue(element, kAXTitleAttribute as CFString, &titleRef)
         let clickedTitle = titleRef as? String
 
-        guard let front = NSWorkspace.shared.frontmostApplication, shouldHide(front) else { return }
+        // isUserApp, not shouldHide: right after a click unhides an app, isHidden can
+        // still read true, and the click was then ignored without a log line.
+        guard let front = NSWorkspace.shared.frontmostApplication, isUserApp(front) else { return }
 
         let urlMatch = clickedURL != nil && clickedURL == front.bundleURL?.standardizedFileURL
         let titleMatch = clickedTitle != nil && clickedTitle == front.localizedName
@@ -460,7 +462,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 새로 활성화된 게 실제 사용자 앱이 아니면(알림센터·제어센터 등 시스템 UI)
         // 전환으로 치지 않는다. lastActiveApp(직전 실제 앱)을 유지해야
         // 시스템 UI가 잠깐 끼어도 다음 진짜 전환에서 직전 앱이 정상 숨김된다.
-        guard shouldHide(newApp) else {
+        // The app just became active, so it is visible even if isHidden still reads true.
+        guard isUserApp(newApp) else {
             log("  newApp not hideable (system UI?) — keep lastActiveApp")
             return
         }
@@ -528,16 +531,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func shouldHide(_ app: NSRunningApplication) -> Bool {
+        isUserApp(app) && !app.isHidden   // 이미 숨겨진 앱은 건너뜀
+    }
+
+    // A regular app that WinDock may act on (not itself, not system UI).
+    private func isUserApp(_ app: NSRunningApplication) -> Bool {
         // 자기 자신 제외
         if app.processIdentifier == NSRunningApplication.current.processIdentifier {
             return false
         }
         // 시스템 앱 제외
         if let bid = app.bundleIdentifier, excludedBundleIDs.contains(bid) {
-            return false
-        }
-        // 이미 숨겨진 앱은 건너뜀
-        if app.isHidden {
             return false
         }
         // 일반 사용자 앱만 (.regular)
