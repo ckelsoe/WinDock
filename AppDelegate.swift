@@ -147,6 +147,17 @@ enum L10n {
         "showLog": [
             "en": "Show Log in Finder", "ko": "Finder에서 로그 보기",
             "ja": "Finderでログを表示", "zh": "在访达中显示日志"],
+        "neverHide": [
+            "en": "Never auto-hide:", "ko": "자동 숨김 제외:",
+            "ja": "自動で隠さないアプリ：", "zh": "不自动隐藏："],
+        "neverHideNone": ["en": "No apps", "ko": "없음", "ja": "なし", "zh": "无"],
+        "neverHideTip": [
+            "en": "Apps in this list stay visible when you switch to another app. Clicking their Dock icon still hides them.",
+            "ko": "이 목록의 앱은 다른 앱으로 전환해도 숨겨지지 않습니다. Dock 아이콘을 클릭하면 숨길 수 있습니다.",
+            "ja": "この一覧のアプリは、他のアプリに切り替えても隠れません。Dockアイコンをクリックすると隠せます。",
+            "zh": "此列表中的应用在切换到其他应用时不会被隐藏。点击其 Dock 图标仍可隐藏。"],
+        "add": ["en": "Add…", "ko": "추가…", "ja": "追加…", "zh": "添加…"],
+        "remove": ["en": "Remove…", "ko": "제거…", "ja": "削除…", "zh": "移除…"],
         "languageSystem": [
             "en": "System default", "ko": "시스템 따름",
             "ja": "システムに従う", "zh": "跟随系统"],
@@ -165,6 +176,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var hideOnReClick: Bool = true  // 같은 앱 재활성화 시 숨김
     private var useMinimize: Bool = false   // 숨김 방식: false=가리기(hide), true=최소화(minimize)
     private var debugLog: Bool = false      // off by default: the log records app names
+    private var neverAutoHide: [String] = [] // bundle IDs that auto-hide on switch skips
 
     private var lastActiveApp: NSRunningApplication?
     private var globalMouseMonitor: Any?
@@ -651,7 +663,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if hideOnSwitch, let last = lastActiveApp, shouldHide(last) {
+        if hideOnSwitch, let last = lastActiveApp, shouldHide(last),
+           !neverAutoHide.contains(last.bundleIdentifier ?? "") {
             attemptSwitchHide(last: last, newApp: newApp, retry: true)
         }
 
@@ -779,7 +792,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func rebuildPrefsContent() {
         guard let window = prefsWindow else { return }
         let width: CGFloat = 380, pad: CGFloat = 20, rowH: CGFloat = 24, gap: CGFloat = 14
-        let rows = 8
+        let rows = 10
         let height = pad * 2 + CGFloat(rows) * rowH + CGFloat(rows - 1) * gap
         let content = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
 
@@ -822,6 +835,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         axBtn.bezelStyle = .rounded
         axBtn.frame = NSRect(x: width - pad - 130, y: y - 2, width: 130, height: rowH + 4)
         content.addSubview(axBtn)
+        y -= rowH + gap
+
+        // Never auto-hide list: names, then Add… / Remove… (menus of apps)
+        let names = neverAutoHide.map { appName(forBundleID: $0) }
+        let listLabel = NSTextField(labelWithString: L10n.t("neverHide") + " "
+                                    + (names.isEmpty ? L10n.t("neverHideNone") : names.joined(separator: ", ")))
+        listLabel.lineBreakMode = .byTruncatingTail
+        listLabel.toolTip = L10n.t("neverHideTip")
+        addRow(listLabel)
+        let addBtn = NSButton(title: L10n.t("add"), target: self, action: #selector(addNeverHideMenu(_:)))
+        let removeBtn = NSButton(title: L10n.t("remove"), target: self, action: #selector(removeNeverHideMenu(_:)))
+        removeBtn.isEnabled = !neverAutoHide.isEmpty
+        for (i, b) in [addBtn, removeBtn].enumerated() {
+            b.bezelStyle = .rounded
+            b.toolTip = L10n.t("neverHideTip")
+            b.frame = NSRect(x: pad + 20 + CGFloat(i) * 110, y: y - 2, width: 104, height: rowH + 4)
+            content.addSubview(b)
+        }
         y -= rowH + gap
 
         // 언어: 라벨 + 팝업
@@ -867,6 +898,66 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         default: break
         }
         savePreferences()
+    }
+
+    private func appName(forBundleID id: String) -> String {
+        // localizedName follows the user's language. For apps that are not running,
+        // read the raw Info.plist name: the localized lookups follow WinDock's own
+        // development region (ko_KR), not the user's language.
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: id).first,
+           let name = app.localizedName { return name }
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id),
+           let b = Bundle(url: url),
+           let name = (b.infoDictionary?["CFBundleDisplayName"] ?? b.infoDictionary?["CFBundleName"]) as? String {
+            return name
+        }
+        return id
+    }
+
+    // Add…: a menu of the apps running now (regular apps only, not already listed).
+    @objc private func addNeverHideMenu(_ sender: NSButton) {
+        let menu = NSMenu()
+        let apps = NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular }
+            .compactMap { app -> (String, String)? in
+                guard let id = app.bundleIdentifier, !neverAutoHide.contains(id),
+                      !excludedBundleIDs.contains(id),
+                      app.processIdentifier != NSRunningApplication.current.processIdentifier else { return nil }
+                return (app.localizedName ?? id, id)
+            }
+            .sorted { $0.0.localizedCaseInsensitiveCompare($1.0) == .orderedAscending }
+        for (name, id) in apps {
+            let item = NSMenuItem(title: name, action: #selector(neverHideAdd(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = id
+            menu.addItem(item)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
+    }
+
+    @objc private func removeNeverHideMenu(_ sender: NSButton) {
+        let menu = NSMenu()
+        for id in neverAutoHide {
+            let item = NSMenuItem(title: appName(forBundleID: id), action: #selector(neverHideRemove(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = id
+            menu.addItem(item)
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
+    }
+
+    @objc private func neverHideAdd(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String else { return }
+        neverAutoHide.append(id)
+        savePreferences()
+        rebuildPrefsContent()
+    }
+
+    @objc private func neverHideRemove(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String else { return }
+        neverAutoHide.removeAll { $0 == id }
+        savePreferences()
+        rebuildPrefsContent()
     }
 
     @objc private func prefLanguageChanged(_ sender: NSPopUpButton) {
@@ -945,6 +1036,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             useMinimize = d.bool(forKey: "useMinimize")
         }
         debugLog = d.bool(forKey: "debugLog")   // missing key = off
+        neverAutoHide = d.stringArray(forKey: "neverAutoHide") ?? []
         rebuildMenu()
     }
 
@@ -955,5 +1047,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         d.set(hideOnReClick, forKey: "hideOnReClick")
         d.set(useMinimize, forKey: "useMinimize")
         d.set(debugLog, forKey: "debugLog")
+        d.set(neverAutoHide, forKey: "neverAutoHide")
     }
 }
