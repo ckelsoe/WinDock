@@ -64,8 +64,12 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 cp assets/WinDock.icns "$APP_BUNDLE/Contents/Resources/WinDock.icns"
 
 # 서명 인자: ad-hoc은 timestamp 불가, Developer ID는 secure timestamp 필수(공증 요건).
-SIGN_ARGS=(--force --options runtime --sign "$SIGN_IDENTITY")
-if [ "$SIGN_IDENTITY" != "-" ]; then SIGN_ARGS+=(--timestamp); fi
+# Hardened Runtime는 Developer ID 빌드에만. ad-hoc 빌드에 켜면 라이브러리 검증이
+# 팀 ID 없는 Sparkle 로드를 거부해 앱이 시작하자마자 종료된다.
+# (Hardened Runtime only for Developer ID builds: with ad-hoc signing, library
+# validation refuses to load Sparkle and the app crashes at launch.)
+SIGN_ARGS=(--force --sign "$SIGN_IDENTITY")
+if [ "$SIGN_IDENTITY" != "-" ]; then SIGN_ARGS+=(--options runtime --timestamp); fi
 
 if [ "$SIGN_IDENTITY" = "-" ]; then
     echo "[3/5] Codesigning (ad-hoc — 로컬 개발용, 배포 불가)..."
