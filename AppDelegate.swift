@@ -198,18 +198,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 winRef = first
             }
         }
-        guard let raw = winRef else { return nil }
-        let window = raw as! AXUIElement
+        // CF casts with as! are not checked at runtime, so check the type ID.
+        guard let raw = winRef, CFGetTypeID(raw) == AXUIElementGetTypeID() else { return nil }
+        let window = raw as! AXUIElement   // safe: type ID checked above
 
         var posRef: CFTypeRef?
         var sizeRef: CFTypeRef?
         AXUIElementCopyAttributeValue(window, kAXPositionAttribute as CFString, &posRef)
         AXUIElementCopyAttributeValue(window, kAXSizeAttribute as CFString, &sizeRef)
-        guard let pRaw = posRef, let sRaw = sizeRef else { return nil }
+        guard let pRaw = posRef, let sRaw = sizeRef,
+              CFGetTypeID(pRaw) == AXValueGetTypeID(),
+              CFGetTypeID(sRaw) == AXValueGetTypeID() else { return nil }
         var p = CGPoint.zero
         var s = CGSize.zero
-        AXValueGetValue(pRaw as! AXValue, .cgPoint, &p)
-        AXValueGetValue(sRaw as! AXValue, .cgSize, &s)
+        // AXValueGetValue checks the value kind and returns false on a mismatch.
+        guard AXValueGetValue(pRaw as! AXValue, .cgPoint, &p),
+              AXValueGetValue(sRaw as! AXValue, .cgSize, &s) else { return nil }
 
         // AX(top-left) 윈도우 중심 → Cocoa(bottom-left)
         guard let primary = NSScreen.screens.first(where: { $0.frame.origin == .zero }) else { return nil }
