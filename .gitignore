@@ -5,7 +5,7 @@ build/
 # macOS
 .DS_Store
 
-# 런타임 로그 (디버그용, /tmp에 생성)
+# 런타임 로그 (디버그용, ~/Library/Logs/WinDock에 생성)
 *.log
 
 # Xcode 부산물 (혹시 IDE에서 열 경우)

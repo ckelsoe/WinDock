@@ -19,7 +19,7 @@ Then grant Accessibility permission: **System Settings → Privacy & Security �
 
 > Note: ad-hoc builds change identity on each rebuild, so macOS may ask you to re-grant Accessibility permission after rebuilding. This is expected for local dev. Official releases (Developer ID + notarized) keep their permission across updates.
 
-A runtime debug log is written to `/tmp/windock.log` (auto-trimmed) — useful when diagnosing click/hide behavior.
+To diagnose click/hide behavior, turn on **Settings → Write debug log**. The log is written to `~/Library/Logs/WinDock/windock.log` (auto-trimmed, readable by your account only).
 
 ## Project layout
 
