@@ -85,21 +85,47 @@ enum L10n {
             "zh": "若要让“最小化”像 Windows 任务栏一样工作，需要开启 macOS 的\n“将窗口最小化至应用程序图标”设置。\n（否则最小化的窗口会堆积在 Dock 右侧，而非应用图标处。）\n\n现在开启吗？Dock 将短暂重启。"],
         "turnOn": ["en": "Turn On", "ko": "켜기", "ja": "オンにする", "zh": "开启"],
         "later": ["en": "Later", "ko": "나중에", "ja": "後で", "zh": "稍后"],
-        "axTitle": [
-            "en": "Accessibility permission needed",
-            "ko": "손쉬운 사용 권한이 필요합니다",
-            "ja": "アクセシビリティ権限が必要です",
-            "zh": "需要辅助功能权限"],
-        "axBody": [
-            "en": "WinDock needs Accessibility permission to detect Dock clicks and hide or minimize apps. It does not record your screen or read your data.\n\nOpen System Settings → Privacy & Security → Accessibility, and enable WinDock.",
-            "ko": "WinDock이 Dock 클릭을 감지하고 앱을 숨기거나 최소화하려면 손쉬운 사용 권한이 필요합니다. 화면을 녹화하거나 데이터를 읽지 않습니다.\n\n시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 WinDock을 켜 주세요.",
-            "ja": "WinDockがDockのクリックを検知し、アプリを隠す/最小化するにはアクセシビリティ権限が必要です。画面の録画やデータの読み取りは行いません。\n\nシステム設定 → プライバシーとセキュリティ → アクセシビリティ で WinDock を有効にしてください。",
-            "zh": "WinDock 需要辅助功能权限来检测 Dock 点击并隐藏或最小化应用。它不会录制屏幕或读取您的数据。\n\n请在 系统设置 → 隐私与安全性 → 辅助功能 中启用 WinDock。"],
-        "openSettings": [
-            "en": "Open Settings",
-            "ko": "설정 열기",
-            "ja": "設定を開く",
-            "zh": "打开设置"],
+        "permNeededTitle": [
+            "en": "Allow WinDock to see Dock clicks",
+            "ko": "WinDock이 Dock 클릭을 감지하도록 허용하세요",
+            "ja": "WinDockにDockのクリックの検知を許可してください",
+            "zh": "允许 WinDock 检测 Dock 点击"],
+        "permBody": [
+            "en": "WinDock uses Accessibility to notice when you click the Dock icon of the app in front, and to hide that app. It does not record your screen or read your data.",
+            "ko": "WinDock은 손쉬운 사용 권한으로 앞에 있는 앱의 Dock 아이콘 클릭을 감지하고 그 앱을 숨깁니다. 화면을 녹화하거나 데이터를 읽지 않습니다.",
+            "ja": "WinDockはアクセシビリティを使って、前面のアプリのDockアイコンのクリックを検知し、そのアプリを隠します。画面の録画やデータの読み取りは行いません。",
+            "zh": "WinDock 使用辅助功能来检测您点击前台应用的 Dock 图标，并隐藏该应用。它不会录制屏幕或读取您的数据。"],
+        "permSteps": [
+            "en": "1.  Click Open Privacy & Security.\n2.  Turn on WinDock in the Accessibility list.\n3.  Come back here. This window updates by itself.",
+            "ko": "1.  '개인정보 보호 및 보안 열기'를 클릭합니다.\n2.  손쉬운 사용 목록에서 WinDock을 켭니다.\n3.  이 창으로 돌아오세요. 창이 자동으로 업데이트됩니다.",
+            "ja": "1.  「プライバシーとセキュリティを開く」をクリックします。\n2.  アクセシビリティの一覧でWinDockをオンにします。\n3.  この画面に戻ってください。自動的に更新されます。",
+            "zh": "1.  点击“打开隐私与安全性”。\n2.  在辅助功能列表中开启 WinDock。\n3.  回到此窗口，它会自动更新。"],
+        "permOpen": [
+            "en": "Open Privacy & Security…", "ko": "개인정보 보호 및 보안 열기…",
+            "ja": "プライバシーとセキュリティを開く…", "zh": "打开隐私与安全性…"],
+        "permAllowed": [
+            "en": "Accessibility: Allowed", "ko": "손쉬운 사용: 허용됨",
+            "ja": "アクセシビリティ：許可済み", "zh": "辅助功能：已允许"],
+        "permNotAllowed": [
+            "en": "Accessibility: Not allowed", "ko": "손쉬운 사용: 허용 안 됨",
+            "ja": "アクセシビリティ：未許可", "zh": "辅助功能：未允许"],
+        "permChecking": [
+            "en": "Checking automatically…", "ko": "자동으로 확인 중…",
+            "ja": "自動で確認中…", "zh": "正在自动检查…"],
+        "permReadyTitle": [
+            "en": "WinDock is ready", "ko": "WinDock 준비 완료",
+            "ja": "WinDockの準備ができました", "zh": "WinDock 已就绪"],
+        "permReadyBody": [
+            "en": "Click the Dock icon of the app in front to hide it. You can close this window.",
+            "ko": "앞에 있는 앱의 Dock 아이콘을 클릭하면 앱이 숨겨집니다. 이 창은 닫아도 됩니다.",
+            "ja": "前面のアプリのDockアイコンをクリックすると隠れます。このウインドウは閉じてかまいません。",
+            "zh": "点击前台应用的 Dock 图标即可隐藏它。您可以关闭此窗口。"],
+        "permMenu": [
+            "en": "Accessibility Permission…", "ko": "손쉬운 사용 권한…",
+            "ja": "アクセシビリティ権限…", "zh": "辅助功能权限…"],
+        "permOpenShort": [
+            "en": "Open Settings…", "ko": "설정 열기…", "ja": "設定を開く…", "zh": "打开设置…"],
+        "done": ["en": "Done", "ko": "완료", "ja": "完了", "zh": "完成"],
         "settingsMenu": ["en": "Settings…", "ko": "설정…", "ja": "設定…", "zh": "设置…"],
         "checkUpdates": [
             "en": "Check for Updates…", "ko": "업데이트 확인…",
@@ -137,6 +163,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var lastActiveApp: NSRunningApplication?
     private var globalMouseMonitor: Any?
+    private var permWindow: NSWindow?
+    private var permTimer: Timer?
+    private var axTrusted = false
     private var logWriteCount = 0
 
     // 자기 자신과 시스템 앱은 절대 숨기지 않음
@@ -166,30 +195,117 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         startObserving()
     }
 
+    // MARK: - Accessibility permission
+
     private func checkAccessibilityPermission() {
-        let trusted = AXIsProcessTrusted()
-        log("accessibility trusted: \(trusted)")
-        if !trusted {
-            showAccessibilityOnboarding()
-        }
+        axTrusted = AXIsProcessTrusted()
+        log("accessibility trusted: \(axTrusted)")
+        if !axTrusted { showPermissionWindow() }
+        // There is no notification for this permission, so poll. AXIsProcessTrusted
+        // is a cheap local check; the tolerance lets macOS batch the timer.
+        let timer = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in self?.pollPermission() }
+        timer.tolerance = 0.5
+        RunLoop.main.add(timer, forMode: .common)
+        permTimer = timer
     }
 
-    // 권한이 없으면 첫 실행 온보딩 — 무엇이 왜 필요한지 설명하고
-    // 손쉬운 사용 설정 패널을 직접 열어준다.
-    private func showAccessibilityOnboarding() {
+    private func pollPermission() {
+        let now = AXIsProcessTrusted()
+        guard now != axTrusted else { return }
+        axTrusted = now
+        log("accessibility trusted changed: \(now)")
+        // A global mouse monitor added before the permission was granted may get
+        // no events, so add it again.
+        if now { addMouseMonitor() }
+        if permWindow?.isVisible == true { rebuildPermContent() }
+        if prefsWindow?.isVisible == true { rebuildPrefsContent() }
+        rebuildMenu()
+    }
+
+    // One non-modal window that explains the permission and shows its live state.
+    // It replaces the old modal alert, which gave no feedback after the switch was on.
+    @objc private func showPermissionWindow() {
+        if permWindow == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 300),
+                             styleMask: [.titled, .closable],
+                             backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false
+            w.title = "WinDock"
+            permWindow = w
+        }
+        rebuildPermContent()
+        permWindow?.center()
         NSApp.activate(ignoringOtherApps: true)
-        let alert = NSAlert()
-        alert.messageText = L10n.t("axTitle")
-        alert.informativeText = L10n.t("axBody")
-        alert.addButton(withTitle: L10n.t("openSettings"))
-        alert.addButton(withTitle: L10n.t("later"))
-        if alert.runModal() == .alertFirstButtonReturn {
-            // 시스템 권한 프롬프트도 띄우고(목록에 항목 추가됨), 설정 패널을 연다.
-            let opts = [kAXTrustedCheckOptionPrompt.takeRetainedValue() as String: true] as CFDictionary
-            _ = AXIsProcessTrustedWithOptions(opts)
-            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                NSWorkspace.shared.open(url)
-            }
+        permWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    private func rebuildPermContent() {
+        guard let window = permWindow else { return }
+        let width: CGFloat = 460, pad: CGFloat = 22
+        func label(_ text: String, size: CGFloat = 13, bold: Bool = false,
+                   color: NSColor = .labelColor) -> NSTextField {
+            let f = NSTextField(wrappingLabelWithString: text)
+            f.font = bold ? .boldSystemFont(ofSize: size) : .systemFont(ofSize: size)
+            f.textColor = color
+            f.preferredMaxLayoutWidth = width - pad * 2
+            return f
+        }
+        func spacer() -> NSView {
+            let v = NSView()
+            v.setContentHuggingPriority(.init(1), for: .horizontal)
+            return v
+        }
+
+        let status = NSStackView(views: [
+            label("●", size: 15, color: axTrusted ? .systemGreen : .systemRed),
+            label(L10n.t(axTrusted ? "permAllowed" : "permNotAllowed"), size: 14, bold: true),
+            spacer(),
+        ])
+        if !axTrusted {
+            status.addArrangedSubview(label(L10n.t("permChecking"), size: 11, color: .secondaryLabelColor))
+        }
+
+        var views: [NSView] = [
+            label(L10n.t(axTrusted ? "permReadyTitle" : "permNeededTitle"), size: 18, bold: true),
+            label(L10n.t(axTrusted ? "permReadyBody" : "permBody"), color: .secondaryLabelColor),
+            status,
+        ]
+        let buttons: NSStackView
+        if axTrusted {
+            let done = NSButton(title: L10n.t("done"), target: window,
+                                action: #selector(NSWindow.performClose(_:)))
+            done.keyEquivalent = "\r"
+            buttons = NSStackView(views: [spacer(), done])
+        } else {
+            views.append(label(L10n.t("permSteps")))
+            let quit = NSButton(title: L10n.t("quit"), target: self, action: #selector(quitApp))
+            let open = NSButton(title: L10n.t("permOpen"), target: self,
+                                action: #selector(openAccessibilitySettings))
+            open.keyEquivalent = "\r"
+            buttons = NSStackView(views: [quit, spacer(), open])
+        }
+        views.append(buttons)
+
+        let stack = NSStackView(views: views)
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 14
+        stack.edgeInsets = NSEdgeInsets(top: 20, left: pad, bottom: 20, right: pad)
+        for v in [status, buttons] {
+            v.widthAnchor.constraint(equalToConstant: width - pad * 2).isActive = true
+        }
+        window.contentView = stack
+        window.setContentSize(NSSize(width: width, height: stack.fittingSize.height))
+    }
+
+    @objc private func openAccessibilitySettings() {
+        // Apple's prompt adds WinDock to the Accessibility list, so the user only
+        // has to turn the switch on. It does nothing once WinDock is in the list.
+        // kAXTrustedCheckOptionPrompt is a global constant: take it unretained.
+        let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(opts)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
         }
     }
 
@@ -345,6 +461,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
+        if !axTrusted {
+            let perm = NSMenuItem(title: "⚠︎ " + L10n.t("permMenu"),
+                                  action: #selector(showPermissionWindow), keyEquivalent: "")
+            perm.target = self
+            menu.addItem(perm)
+        }
+
         let settings = NSMenuItem(title: L10n.t("settingsMenu"),
                                   action: #selector(openSettings),
                                   keyEquivalent: ",")
@@ -377,7 +500,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                        name: NSWorkspace.didActivateApplicationNotification,
                        object: nil)
 
-        // Dock 재클릭 감지 — 같은 앱 아이콘 클릭은 didActivate가 안 옴
+        addMouseMonitor()
+    }
+
+    // Dock 재클릭 감지 — 같은 앱 아이콘 클릭은 didActivate가 안 옴
+    private func addMouseMonitor() {
+        if let m = globalMouseMonitor { NSEvent.removeMonitor(m) }
         globalMouseMonitor = NSEvent.addGlobalMonitorForEvents(
             matching: [.leftMouseDown]
         ) { [weak self] _ in
@@ -606,7 +734,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func rebuildPrefsContent() {
         guard let window = prefsWindow else { return }
         let width: CGFloat = 380, pad: CGFloat = 20, rowH: CGFloat = 24, gap: CGFloat = 14
-        let rows = 7
+        let rows = 8
         let height = pad * 2 + CGFloat(rows) * rowH + CGFloat(rows - 1) * gap
         let content = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
 
@@ -634,6 +762,21 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         showLogBtn.bezelStyle = .rounded
         showLogBtn.frame = NSRect(x: pad + 20, y: y - 2, width: 200, height: rowH + 4)
         content.addSubview(showLogBtn)
+        y -= rowH + gap
+
+        // Accessibility status, live (rebuilt when the permission changes)
+        let axLabel = NSTextField(labelWithString: "● ")
+        axLabel.textColor = axTrusted ? .systemGreen : .systemRed
+        axLabel.frame = NSRect(x: pad, y: y + 2, width: 16, height: rowH)
+        content.addSubview(axLabel)
+        let axText = NSTextField(labelWithString: L10n.t(axTrusted ? "permAllowed" : "permNotAllowed"))
+        axText.frame = NSRect(x: pad + 16, y: y + 2, width: width - pad * 2 - 16 - 134, height: rowH)
+        content.addSubview(axText)
+        let axBtn = NSButton(title: L10n.t("permOpenShort"), target: self,
+                             action: axTrusted ? #selector(openAccessibilitySettings) : #selector(showPermissionWindow))
+        axBtn.bezelStyle = .rounded
+        axBtn.frame = NSRect(x: width - pad - 130, y: y - 2, width: 130, height: rowH + 4)
+        content.addSubview(axBtn)
         y -= rowH + gap
 
         // 언어: 라벨 + 팝업
