@@ -817,6 +817,29 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         addRow(checkbox("autoHideSwitch", tag: 1, on: hideOnSwitch))
+        // Never auto-hide list: part of the setting above, so indented under it and
+        // disabled while that setting is off (the list is kept).
+        let names = neverAutoHide.map { appName(forBundleID: $0) }
+        let listLabel = NSTextField(labelWithString: L10n.t("neverHide") + " "
+                                    + (names.isEmpty ? L10n.t("neverHideNone") : names.joined(separator: ", ")))
+        listLabel.lineBreakMode = .byTruncatingTail
+        listLabel.toolTip = L10n.t("neverHideTip")
+        listLabel.textColor = hideOnSwitch ? .labelColor : .disabledControlTextColor
+        addRow(listLabel)
+        listLabel.frame.origin.x += 20
+        listLabel.frame.size.width -= 20
+        let addBtn = NSButton(title: L10n.t("add"), target: self, action: #selector(addNeverHideMenu(_:)))
+        let removeBtn = NSButton(title: L10n.t("remove"), target: self, action: #selector(removeNeverHideMenu(_:)))
+        addBtn.isEnabled = hideOnSwitch
+        removeBtn.isEnabled = hideOnSwitch && !neverAutoHide.isEmpty
+        for (i, b) in [addBtn, removeBtn].enumerated() {
+            b.bezelStyle = .rounded
+            b.toolTip = L10n.t("neverHideTip")
+            b.frame = NSRect(x: pad + 20 + CGFloat(i) * 110, y: y - 2, width: 104, height: rowH + 4)
+            content.addSubview(b)
+        }
+        y -= rowH + gap
+
         addRow(checkbox("hideReclick", tag: 2, on: hideOnReClick))
         addRow(checkbox("minimizeMode", tag: 3, on: useMinimize, tooltip: L10n.t("minimizeTooltip")))
         addRow(checkbox("debugLog", tag: 4, on: debugLog, tooltip: AppDelegate.logURL.path))
@@ -839,24 +862,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         axBtn.bezelStyle = .rounded
         axBtn.frame = NSRect(x: width - pad - 130, y: y - 2, width: 130, height: rowH + 4)
         content.addSubview(axBtn)
-        y -= rowH + gap
-
-        // Never auto-hide list: names, then Add… / Remove… (menus of apps)
-        let names = neverAutoHide.map { appName(forBundleID: $0) }
-        let listLabel = NSTextField(labelWithString: L10n.t("neverHide") + " "
-                                    + (names.isEmpty ? L10n.t("neverHideNone") : names.joined(separator: ", ")))
-        listLabel.lineBreakMode = .byTruncatingTail
-        listLabel.toolTip = L10n.t("neverHideTip")
-        addRow(listLabel)
-        let addBtn = NSButton(title: L10n.t("add"), target: self, action: #selector(addNeverHideMenu(_:)))
-        let removeBtn = NSButton(title: L10n.t("remove"), target: self, action: #selector(removeNeverHideMenu(_:)))
-        removeBtn.isEnabled = !neverAutoHide.isEmpty
-        for (i, b) in [addBtn, removeBtn].enumerated() {
-            b.bezelStyle = .rounded
-            b.toolTip = L10n.t("neverHideTip")
-            b.frame = NSRect(x: pad + 20 + CGFloat(i) * 110, y: y - 2, width: 104, height: rowH + 4)
-            content.addSubview(b)
-        }
         y -= rowH + gap
 
         // 언어: 라벨 + 팝업
@@ -885,7 +890,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func prefCheckboxChanged(_ sender: NSButton) {
         let on = sender.state == .on
         switch sender.tag {
-        case 1: hideOnSwitch = on
+        case 1:
+            hideOnSwitch = on
+            rebuildPrefsContent()   // enable or disable the never auto-hide list
         case 2: hideOnReClick = on
         case 3:
             useMinimize = on
