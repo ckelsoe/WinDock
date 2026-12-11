@@ -77,7 +77,7 @@ enum L10n {
             "ko": "로그인 항목을 변경할 수 없습니다.",
             "ja": "ログイン項目を変更できませんでした。",
             "zh": "无法更改登录项。"],
-        "ok": ["en": "OK", "ko": "확인", "ja": "OK", "zh": "确定"],
+        "quit": ["en": "Quit", "ko": "종료", "ja": "終了", "zh": "退出"],
         "dockSettingTitle": [
             "en": "Dock setting change needed",
             "ko": "Dock 설정 변경이 필요합니다",
