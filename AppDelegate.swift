@@ -108,6 +108,14 @@ enum L10n {
             "en": "WinDock Settings", "ko": "WinDock 설정",
             "ja": "WinDock 設定", "zh": "WinDock 设置"],
         "language": ["en": "Language", "ko": "언어", "ja": "言語", "zh": "语言"],
+        "debugLog": [
+            "en": "Write debug log (for troubleshooting)",
+            "ko": "디버그 로그 기록 (문제 해결용)",
+            "ja": "デバッグログを記録（トラブルシューティング用）",
+            "zh": "写入调试日志（用于排查问题）"],
+        "showLog": [
+            "en": "Show Log in Finder", "ko": "Finder에서 로그 보기",
+            "ja": "Finderでログを表示", "zh": "在访达中显示日志"],
         "languageSystem": [
             "en": "System default", "ko": "시스템 따름",
             "ja": "システムに従う", "zh": "跟随系统"],
@@ -125,6 +133,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var hideOnSwitch: Bool = true   // 앱 전환 시 이전 앱 숨김
     private var hideOnReClick: Bool = true  // 같은 앱 재활성화 시 숨김
     private var useMinimize: Bool = false   // 숨김 방식: false=가리기(hide), true=최소화(minimize)
+    private var debugLog: Bool = false      // off by default: the log records app names
 
     private var lastActiveApp: NSRunningApplication?
     private var globalMouseMonitor: Any?
@@ -503,8 +512,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    // ~/Library/Logs/WinDock/windock.log, readable by this user only.
+    // (Was /tmp/windock.log, always on and readable by every account.)
+    private static let logURL = FileManager.default
+        .urls(for: .libraryDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Logs/WinDock/windock.log")
+
     private func log(_ msg: String) {
-        let path = "/tmp/windock.log"
+        guard debugLog else { return }
+        let url = AppDelegate.logURL
+        let path = url.path
         let line = "\(Date()) \(msg)\n"
         if let data = line.data(using: .utf8) {
             if let fh = FileHandle(forWritingAtPath: path) {
@@ -512,7 +529,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 fh.write(data)
                 fh.closeFile()
             } else {
-                try? data.write(to: URL(fileURLWithPath: path))
+                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                         withIntermediateDirectories: true,
+                                                         attributes: [.posixPermissions: 0o700])
+                FileManager.default.createFile(atPath: path, contents: data,
+                                               attributes: [.posixPermissions: 0o600])
             }
         }
         // 100회마다 최근 500줄만 남기고 정리 — 로그 파일 무한 증가 방지
@@ -529,6 +550,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard lines.count > keep else { return }
         lines = Array(lines.suffix(keep))
         try? lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+        // An atomic write makes a new file with default permissions: restore 0600.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
     }
 
     private func shouldHide(_ app: NSRunningApplication) -> Bool {
@@ -583,7 +606,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func rebuildPrefsContent() {
         guard let window = prefsWindow else { return }
         let width: CGFloat = 380, pad: CGFloat = 20, rowH: CGFloat = 24, gap: CGFloat = 14
-        let rows = 5
+        let rows = 7
         let height = pad * 2 + CGFloat(rows) * rowH + CGFloat(rows - 1) * gap
         let content = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
 
@@ -606,6 +629,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         addRow(checkbox("autoHideSwitch", tag: 1, on: hideOnSwitch))
         addRow(checkbox("hideReclick", tag: 2, on: hideOnReClick))
         addRow(checkbox("minimizeMode", tag: 3, on: useMinimize, tooltip: L10n.t("minimizeTooltip")))
+        addRow(checkbox("debugLog", tag: 4, on: debugLog, tooltip: AppDelegate.logURL.path))
+        let showLogBtn = NSButton(title: L10n.t("showLog"), target: self, action: #selector(showLogInFinder))
+        showLogBtn.bezelStyle = .rounded
+        showLogBtn.frame = NSRect(x: pad + 20, y: y - 2, width: 200, height: rowH + 4)
+        content.addSubview(showLogBtn)
+        y -= rowH + gap
 
         // 언어: 라벨 + 팝업
         let langLabel = NSTextField(labelWithString: L10n.t("language"))
@@ -644,6 +673,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             if useMinimize && !isMinimizeToAppEnabled() {
                 promptEnableMinimizeToApp()
             }
+        case 4:
+            debugLog = on
+            if on { log("debug log on") }
         default: break
         }
         savePreferences()
@@ -691,6 +723,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         log("enabled minimize-to-application, restarted Dock")
     }
 
+    @objc private func showLogInFinder() {
+        let url = AppDelegate.logURL
+        if FileManager.default.fileExists(atPath: url.path) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else {
+            NSWorkspace.shared.open(url.deletingLastPathComponent().deletingLastPathComponent())
+        }
+    }
+
     @objc private func showLaunchAtLoginInfo() {
         let alert = NSAlert()
         alert.messageText = L10n.t("launchInfoTitle")
@@ -723,6 +764,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if d.object(forKey: "useMinimize") != nil {
             useMinimize = d.bool(forKey: "useMinimize")
         }
+        debugLog = d.bool(forKey: "debugLog")   // missing key = off
         rebuildMenu()
     }
 
@@ -732,5 +774,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         d.set(hideOnSwitch, forKey: "hideOnSwitch")
         d.set(hideOnReClick, forKey: "hideOnReClick")
         d.set(useMinimize, forKey: "useMinimize")
+        d.set(debugLog, forKey: "debugLog")
     }
 }

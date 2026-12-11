@@ -23,4 +23,4 @@ What you expected to happen.
 - WinDock version:
 
 **Logs (optional)**
-Relevant lines from `/tmp/windock.log`.
+Turn on Settings → Write debug log, reproduce the bug, then paste relevant lines from `~/Library/Logs/WinDock/windock.log`.

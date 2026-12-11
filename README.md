@@ -78,7 +78,7 @@ No private APIs, no screen recording, no network access.
 
 ## Privacy
 
-WinDock requires **Accessibility** permission only. It does not collect, transmit, or store any personal data. A debug log is written to `/tmp/windock.log` (auto-trimmed) and never leaves your machine.
+WinDock requires **Accessibility** permission only. It does not collect, transmit, or store any personal data. An optional debug log (off by default, **Settings → Write debug log**) is written to `~/Library/Logs/WinDock/windock.log` (auto-trimmed, readable by your account only) and never leaves your machine.
 
 ## FAQ
 
